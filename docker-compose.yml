@@ -1,0 +1,46 @@
+services:
+  mariadb:
+    image: mariadb:11.4
+    container_name: sabores_pacifico_mariadb
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-sabores_root_2026}
+      MARIADB_DATABASE: ${DB_NAME:-sabores_pacifico_db}
+      MARIADB_USER: ${DB_USER:-sabores_user}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-sabores_demo_2026}
+      TZ: America/Bogota
+    ports:
+      - "${DB_DOCKER_PORT:-3307}:3306"
+    volumes:
+      - sabores_mariadb_data:/var/lib/mysql
+      - ./database/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./database/02_seed_data.sql:/docker-entrypoint-initdb.d/02_seed_data.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sabores_pacifico_app
+    restart: unless-stopped
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    environment:
+      DB_HOST: mariadb
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-sabores_pacifico_db}
+      DB_USER: ${DB_USER:-sabores_user}
+      DB_PASSWORD: ${DB_PASSWORD:-sabores_demo_2026}
+      SERVER_PORT: 8080
+      COSTO_DOMICILIO_BASE: ${COSTO_DOMICILIO_BASE:-5000.00}
+      TZ: America/Bogota
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+
+volumes:
+  sabores_mariadb_data:

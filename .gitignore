@@ -1,0 +1,30 @@
+# Compilación Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# IDEs y editores (IntelliJ, Eclipse/STS, VS Code)
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+.idea/
+*.iws
+*.iml
+*.ipr
+.vscode/
+
+# Variables de entorno locales, logs y archivos no pertenecientes a código/docs
+.env
+.env.*
+!.env.example
+*.log
+*.pdf
+*.zip
+*.tar.gz
+.DS_Store
+Thumbs.db
