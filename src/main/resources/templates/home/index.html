@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Gastronomía Tradicional del Litoral')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container pb-5">
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <!-- Hero Principal -->
+    <section class="hero-landing p-4 p-md-5 mb-5">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="badge bg-warning text-dark px-3 py-2 mb-3 fw-semibold">
+                    <i class="bi bi-stars me-1"></i>Cocina Tradicional del Pacífico Colombiano
+                </span>
+                <h1 class="display-5 fw-bold mb-3">Sabores del Pacífico</h1>
+                <p class="lead opacity-90 mb-4">
+                    Pesca fresca del día, leche de coco artesanal y hierbas de azotea llevadas a tu mesa o a la puerta
+                    de tu casa. Explora nuestra carta en vivo, reserva tu mesa sin esperas o haz tu pedido a domicilio.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/menu}" class="btn btn-warning btn-lg fw-semibold px-4">
+                        <i class="bi bi-journal-richtext me-2"></i>Explorar la Carta
+                    </a>
+                    <a sec:authorize="isAnonymous()" th:href="@{/registro}" class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-person-plus me-2"></i>Crear Cuenta y Ordenar
+                    </a>
+                    <a sec:authorize="hasAnyRole('CLIENTE','ADMIN','MESERO')" th:href="@{/reservas/nueva}" class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-calendar-check me-2"></i>Reservar Mesa
+                    </a>
+                    <a sec:authorize="isAuthenticated()" th:href="@{/dashboard}" class="btn btn-light btn-lg px-4 fw-semibold">
+                        <i class="bi bi-speedometer2 me-2"></i>Ir a Mi Panel
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="bg-dark bg-opacity-25 rounded-4 p-4 border border-light border-opacity-10">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-geo-alt-fill text-warning me-2"></i>Atención y Servicio</h5>
+                    <ul class="list-unstyled mb-0 d-flex flex-column gap-3 small">
+                        <li class="d-flex align-items-start gap-3">
+                            <i class="bi bi-clock-history text-warning fs-5"></i>
+                            <div>
+                                <div class="fw-semibold">Horario Continuo</div>
+                                <div class="opacity-75">Lunes a Domingo · 11:00 a.m. a 10:00 p.m.</div>
+                            </div>
+                        </li>
+                        <li class="d-flex align-items-start gap-3">
+                            <i class="bi bi-Water text-warning fs-5 bi-compass"></i>
+                            <div>
+                                <div class="fw-semibold">Tres Ambientes Exclusivos</div>
+                                <div class="opacity-75">Salón Principal, Terraza Marina y Salón VIP para eventos.</div>
+                            </div>
+                        </li>
+                        <li class="d-flex align-items-start gap-3">
+                            <i class="bi bi-bicycle text-warning fs-5"></i>
+                            <div>
+                                <div class="fw-semibold">Domicilios Propios</div>
+                                <div class="opacity-75">Despacho directo desde nuestra cocina con seguimiento de estado en línea.</div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categorias rapidas -->
+    <section class="mb-5" th:if="${!#lists.isEmpty(categorias)}">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0">Categorías de Nuestra Carta</h4>
+            <a th:href="@{/menu}" class="text-decoration-none fw-semibold small">
+                Ver menú completo <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+        <div class="row g-3">
+            <div class="col-sm-6 col-lg-3" th:each="c : ${categorias}">
+                <a th:href="@{/menu(categoriaId=${c.id})}" class="text-decoration-none text-dark">
+                    <div class="card card-kpi h-100 p-3">
+                        <div class="d-flex align-items-center justify-content-between mb-1">
+                            <span class="fw-bold" th:text="${c.nombre}"></span>
+                            <i class="bi bi-arrow-up-right-circle text-muted"></i>
+                        </div>
+                        <p class="text-muted small mb-0" th:text="${c.descripcion != null ? c.descripcion : 'Explorar platos disponibles'}"></p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Platos destacados en tiempo real -->
+    <section class="mb-5" th:if="${!#lists.isEmpty(platosDestacados)}">
+        <div class="d-flex flex-wrap justify-content-between align-items-end mb-3">
+            <div>
+                <h3 class="fw-bold mb-1">Especialidades Disponibles Hoy</h3>
+                <p class="text-muted small mb-0">Disponibilidad actualizada en tiempo real desde nuestra cocina.</p>
+            </div>
+            <a th:href="@{/menu}" class="btn btn-sm btn-pacifico">
+                <i class="bi bi-grid me-1"></i>Filtrar toda la carta
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4" th:each="p : ${platosDestacados}">
+                <div class="card card-panel h-100 p-3 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge bg-light text-dark border" th:text="${p.categoria.nombre}"></span>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                <i class="bi bi-check-circle me-1"></i>Disponible
+                            </span>
+                        </div>
+                        <h5 class="fw-bold mb-1" th:text="${p.nombre}"></h5>
+                        <p class="text-muted small mb-3" th:text="${p.descripcion}"></p>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                        <span class="small text-muted">
+                            <i class="bi bi-clock me-1"></i><span th:text="${p.tiempoPreparacionMin}"></span> min
+                        </span>
+                        <span class="fs-5 fw-bold text-dark"
+                              th:text="'$' + ${#numbers.formatDecimal(p.precio, 1, 'POINT', 0, 'COMMA')}"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pilares de la plataforma -->
+    <section>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card card-panel h-100 p-4">
+                    <div class="feature-icon mb-3"><i class="bi bi-calendar2-check"></i></div>
+                    <h5 class="fw-bold">Reservas en Línea</h5>
+                    <p class="text-muted small mb-0">
+                        Elige fecha, hora y mesa según el número de acompañantes con validación automática de disponibilidad y confirmación inmediata.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card card-panel h-100 p-4">
+                    <div class="feature-icon mb-3"><i class="bi bi-fire"></i></div>
+                    <h5 class="fw-bold">Cocina Conectada (KDS)</h5>
+                    <p class="text-muted small mb-0">
+                        Cada pedido en salón o domicilio ingresa al instante al tablero de fogones con control de inventario y seguimiento paso a paso.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card card-panel h-100 p-4">
+                    <div class="feature-icon mb-3"><i class="bi bi-receipt-cutoff"></i></div>
+                    <h5 class="fw-bold">Comprobantes Digitales</h5>
+                    <p class="text-muted small mb-0">
+                        Consulta tus pedidos históricos, paga en efectivo, tarjeta o transferencia y descarga o imprime tus comprobantes en cualquier momento.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

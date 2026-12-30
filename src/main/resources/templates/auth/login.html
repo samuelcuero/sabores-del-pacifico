@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Iniciar Sesión')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="row justify-content-center align-items-stretch g-4">
+        <div class="col-lg-5">
+            <div class="hero-auth p-4 p-md-5 h-100 d-flex flex-column justify-content-between shadow">
+                <div>
+                    <span class="badge bg-warning text-dark mb-3">Gastronomía Tradicional</span>
+                    <h2 class="fw-bold mb-3">Sabores del Pacífico</h2>
+                    <p class="opacity-90">
+                        Plataforma integral para administración de mesas, carta e inventario, reservas en línea,
+                        comandas de cocina, despacho de domicilios y cierre de caja.
+                    </p>
+                </div>
+                <div class="bg-dark bg-opacity-25 rounded p-3 small">
+                    <div class="fw-semibold mb-2"><i class="bi bi-lightning-charge-fill text-warning me-1"></i>Acceso rápido (Entorno Demo):</div>
+                    <p class="small opacity-75 mb-2">Haz clic en cualquier perfil para autocompletar sus credenciales:</p>
+                    <div class="d-flex flex-wrap gap-1 mb-2">
+                        <button type="button" class="btn btn-sm btn-outline-light py-1 px-2" onclick="completarDemo('admin','Admin123*')">Admin</button>
+                        <button type="button" class="btn btn-sm btn-outline-light py-1 px-2" onclick="completarDemo('mesero1','Mesero123*')">Mesero</button>
+                        <button type="button" class="btn btn-sm btn-outline-light py-1 px-2" onclick="completarDemo('cocina1','Cocina123*')">Cocina</button>
+                        <button type="button" class="btn btn-sm btn-outline-light py-1 px-2" onclick="completarDemo('domicilio1','Domicilio123*')">Domiciliario</button>
+                        <button type="button" class="btn btn-sm btn-outline-warning py-1 px-2" onclick="completarDemo('cliente1','Cliente123*')">Cliente</button>
+                    </div>
+                    <ul class="list-unstyled mb-0 opacity-75" style="font-size: 0.8rem;">
+                        <li><code>admin</code> / <code>Admin123*</code> · <code>mesero1</code> / <code>Mesero123*</code></li>
+                        <li><code>cocina1</code> / <code>Cocina123*</code> · <code>domicilio1</code> / <code>Domicilio123*</code></li>
+                        <li><code>cliente1</code> / <code>Cliente123*</code></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card card-panel p-4 p-md-5 h-100">
+                <h3 class="fw-bold mb-1">Ingreso al Sistema</h3>
+                <p class="text-muted small mb-4">Ingrese sus credenciales para acceder según su rol asignado.</p>
+
+                <div th:replace="~{fragments/layout :: alertas}"></div>
+
+                <div th:if="${param.error}" class="alert alert-danger">
+                    <i class="bi bi-shield-exclamation me-1"></i>
+                    Usuario o contraseña incorrectos, o la cuenta se encuentra inactiva.
+                </div>
+                <div th:if="${param.logout}" class="alert alert-info">
+                    <i class="bi bi-check2-circle me-1"></i>
+                    Ha cerrado su sesión de manera segura.
+                </div>
+
+                <form th:action="@{/login}" method="post">
+                    <div class="mb-3">
+                        <label for="username" class="form-label fw-semibold">Nombre de usuario</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person"></i></span>
+                            <input type="text" id="username" name="username" class="form-control"
+                                   placeholder="Ej: admin, mesero1, cliente1" required autofocus>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="password" class="form-label fw-semibold">Contraseña</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input type="password" id="password" name="password" class="form-control"
+                                   placeholder="Ingrese su contraseña" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-pacifico w-100 py-2 fw-semibold">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>Iniciar Sesión
+                    </button>
+                </form>
+
+                <hr class="my-4">
+                <div class="d-flex justify-content-between align-items-center small">
+                    <a th:href="@{/menu}" class="text-decoration-none">
+                        <i class="bi bi-book me-1"></i>Consultar carta pública
+                    </a>
+                    <a th:href="@{/registro}" class="fw-semibold text-decoration-none">
+                        Crear cuenta de cliente <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script>
+    function completarDemo(usuario, clave) {
+        document.getElementById('username').value = usuario;
+        document.getElementById('password').value = clave;
+    }
+</script>
+</body>
+</html>

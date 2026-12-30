@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Tablero de Cocina')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container pb-4">
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-0"><i class="bi bi-fire text-danger me-2"></i>Tablero Operativo de Cocina</h2>
+            <p class="text-muted small mb-0">Control de preparación por orden de llegada (FIFO).</p>
+        </div>
+        <a th:href="@{/cocina}" class="btn btn-outline-dark btn-sm"><i class="bi bi-arrow-clockwise me-1"></i>Actualizar</a>
+    </div>
+
+    <div class="row g-4">
+        <!-- Columna 1: RECIBIDOS -->
+        <div class="col-lg-4">
+            <div class="kds-column p-3">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">1. Recibidos</h5>
+                    <span class="badge bg-secondary" th:text="${#lists.size(recibidos)}">0</span>
+                </div>
+
+                <div class="card card-panel p-3 mb-3" th:each="p : ${recibidos}">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <a th:href="@{/pedidos/{id}(id=${p.id})}" class="fw-bold text-decoration-none" th:text="${p.numeroPedido}"></a>
+                        <span class="badge" th:classappend="'bg-' + ${p.tipo.badgeColor}"
+                              th:text="${p.mesa != null ? 'Mesa ' + p.mesa.codigo : 'Domicilio'}"></span>
+                    </div>
+                    <ul class="small ps-3 mb-2">
+                        <li th:each="d : ${p.detalles}">
+                            <strong th:text="${d.cantidad + 'x ' + d.plato.nombre}"></strong>
+                            <span class="text-danger d-block" th:if="${d.notas}" th:text="'* ' + ${d.notas}"></span>
+                        </li>
+                    </ul>
+                    <form sec:authorize="hasAnyRole('ADMIN','COCINA')"
+                          th:action="@{/pedidos/{id}/cambiar-estado(id=${p.id})}" method="post">
+                        <input type="hidden" name="nuevoEstado" value="EN_PREPARACION">
+                        <input type="hidden" name="origen" value="cocina">
+                        <input type="hidden" name="comentario" value="Cocina inició preparación">
+                        <button type="submit" class="btn btn-sm btn-warning w-100 fw-semibold">Iniciar Preparación →</button>
+                    </form>
+                </div>
+                <p class="text-muted small text-center py-4" th:if="${#lists.isEmpty(recibidos)}">Sin comandas nuevas.</p>
+            </div>
+        </div>
+
+        <!-- Columna 2: EN PREPARACION -->
+        <div class="col-lg-4">
+            <div class="kds-column p-3">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">2. En Preparación</h5>
+                    <span class="badge bg-warning text-dark" th:text="${#lists.size(enPreparacion)}">0</span>
+                </div>
+
+                <div class="card card-panel p-3 mb-3 border-start border-4 border-warning" th:each="p : ${enPreparacion}">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <a th:href="@{/pedidos/{id}(id=${p.id})}" class="fw-bold text-decoration-none" th:text="${p.numeroPedido}"></a>
+                        <span class="badge" th:classappend="'bg-' + ${p.tipo.badgeColor}"
+                              th:text="${p.mesa != null ? 'Mesa ' + p.mesa.codigo : 'Domicilio'}"></span>
+                    </div>
+                    <ul class="small ps-3 mb-2">
+                        <li th:each="d : ${p.detalles}">
+                            <strong th:text="${d.cantidad + 'x ' + d.plato.nombre}"></strong>
+                            <span class="text-danger d-block" th:if="${d.notas}" th:text="'* ' + ${d.notas}"></span>
+                        </li>
+                    </ul>
+                    <form sec:authorize="hasAnyRole('ADMIN','COCINA')"
+                          th:action="@{/pedidos/{id}/cambiar-estado(id=${p.id})}" method="post">
+                        <input type="hidden" name="nuevoEstado" value="LISTO">
+                        <input type="hidden" name="origen" value="cocina">
+                        <input type="hidden" name="comentario" value="Orden lista en barra de despacho">
+                        <button type="submit" class="btn btn-sm btn-info w-100 fw-semibold">Marcar LISTO ✓</button>
+                    </form>
+                </div>
+                <p class="text-muted small text-center py-4" th:if="${#lists.isEmpty(enPreparacion)}">Ningún pedido en fogón.</p>
+            </div>
+        </div>
+
+        <!-- Columna 3: LISTOS PARA SERVIR / DESPACHAR -->
+        <div class="col-lg-4">
+            <div class="kds-column p-3">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">3. Listos para Entregar</h5>
+                    <span class="badge bg-info text-dark" th:text="${#lists.size(listos)}">0</span>
+                </div>
+
+                <div class="card card-panel p-3 mb-3 border-start border-4 border-info" th:each="p : ${listos}">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <a th:href="@{/pedidos/{id}(id=${p.id})}" class="fw-bold text-decoration-none" th:text="${p.numeroPedido}"></a>
+                        <span class="badge" th:classappend="'bg-' + ${p.tipo.badgeColor}"
+                              th:text="${p.mesa != null ? 'Mesa ' + p.mesa.codigo : 'Domicilio'}"></span>
+                    </div>
+                    <ul class="small ps-3 mb-2">
+                        <li th:each="d : ${p.detalles}" th:text="${d.cantidad + 'x ' + d.plato.nombre}"></li>
+                    </ul>
+                    <form sec:authorize="hasAnyRole('ADMIN','MESERO')"
+                          th:action="@{/pedidos/{id}/cambiar-estado(id=${p.id})}" method="post">
+                        <input type="hidden" name="nuevoEstado" value="ENTREGADO">
+                        <input type="hidden" name="origen" value="cocina">
+                        <input type="hidden" name="comentario" value="Servido por personal de salón">
+                        <button type="submit" class="btn btn-sm btn-primary w-100" th:if="${p.tipo.name() == 'MESA'}">
+                            Entregar en Mesa
+                        </button>
+                    </form>
+                    <div class="small text-muted text-center" th:if="${p.tipo.name() == 'DOMICILIO'}">
+                        Pendiente retiro por domiciliario
+                    </div>
+                </div>
+                <p class="text-muted small text-center py-4" th:if="${#lists.isEmpty(listos)}">Sin pedidos pendientes de retiro.</p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

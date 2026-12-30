@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Detalle de Pedido ' + ${pedido.numeroPedido})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container pb-4">
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <div>
+            <div class="d-flex align-items-center gap-2">
+                <h2 class="fw-bold mb-0" th:text="${pedido.numeroPedido}"></h2>
+                <span class="badge fs-6" th:classappend="'bg-' + ${pedido.estado.badgeColor}" th:text="${pedido.estado.etiqueta}"></span>
+                <span class="badge" th:classappend="'bg-' + ${pedido.tipo.badgeColor}" th:text="${pedido.tipo.etiqueta}"></span>
+            </div>
+            <p class="text-muted small mb-0">
+                Creado el <span th:text="${#temporals.format(pedido.fechaCreacion, 'dd/MM/yyyy HH:mm')}"></span>
+                <span th:if="${pedido.mesero != null}" th:text="' · Atendido por: ' + ${pedido.mesero.nombreCompleto}"></span>
+            </p>
+        </div>
+        <div class="d-flex gap-2 mt-2 mt-md-0">
+            <a th:if="${pedido.pago != null}" th:href="@{/pagos/{id}(id=${pedido.pago.id})}" class="btn btn-success">
+                <i class="bi bi-receipt-cutoff me-1"></i>Ver Comprobante de Pago
+            </a>
+            <a sec:authorize="hasAnyRole('ADMIN','MESERO','DOMICILIARIO')"
+               th:if="${pedido.estado.name() == 'ENTREGADO'}"
+               th:href="@{/pagos/nuevo(pedidoId=${pedido.id})}" class="btn btn-success fw-semibold">
+                <i class="bi bi-cash-coin me-1"></i>Registrar Pago y Cerrar Cuenta
+            </a>
+            <a th:href="@{/pedidos}" class="btn btn-outline-secondary">Volver a Pedidos</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Columna izquierda: items y totales -->
+        <div class="col-lg-8">
+            <div class="card card-panel p-4 mb-4">
+                <h5 class="fw-bold mb-3">Detalle de Productos</h5>
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Plato</th>
+                            <th class="text-center">Cant.</th>
+                            <th class="text-end">Precio Unit.</th>
+                            <th class="text-end">Subtotal</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="d : ${pedido.detalles}">
+                            <td>
+                                <div class="fw-semibold" th:text="${d.plato.nombre}"></div>
+                                <div class="small text-muted" th:if="${d.notas}" th:text="'Nota: ' + ${d.notas}"></div>
+                            </td>
+                            <td class="text-center fw-semibold" th:text="${d.cantidad}"></td>
+                            <td class="text-end" th:text="'$' + ${#numbers.formatDecimal(d.precioUnitario, 1, 'POINT', 0, 'COMMA')}"></td>
+                            <td class="text-end fw-semibold" th:text="'$' + ${#numbers.formatDecimal(d.subtotal, 1, 'POINT', 0, 'COMMA')}"></td>
+                        </tr>
+                        </tbody>
+                        <tfoot>
+                        <tr>
+                            <td colspan="3" class="text-end text-muted">Subtotal platos:</td>
+                            <td class="text-end fw-semibold" th:text="'$' + ${#numbers.formatDecimal(pedido.subtotal, 1, 'POINT', 0, 'COMMA')}"></td>
+                        </tr>
+                        <tr th:if="${pedido.tipo.name() == 'DOMICILIO'}">
+                            <td colspan="3" class="text-end text-muted">Costo de envío a domicilio:</td>
+                            <td class="text-end fw-semibold" th:text="'$' + ${#numbers.formatDecimal(pedido.costoDomicilio, 1, 'POINT', 0, 'COMMA')}"></td>
+                        </tr>
+                        <tr class="table-light">
+                            <td colspan="3" class="text-end fs-5 fw-bold">TOTAL PEDIDO:</td>
+                            <td class="text-end fs-5 fw-bold text-success" th:text="'$' + ${#numbers.formatDecimal(pedido.total, 1, 'POINT', 0, 'COMMA')}"></td>
+                        </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- Adicionar item si el pedido sigue abierto en etapa inicial -->
+                <div sec:authorize="hasAnyRole('ADMIN','MESERO')"
+                     th:if="${pedido.estado.name() == 'RECIBIDO' or pedido.estado.name() == 'EN_PREPARACION'}"
+                     class="border-top pt-3 mt-2">
+                    <h6 class="fw-bold mb-2">Adicionar Plato a la Cuenta</h6>
+                    <form th:action="@{/pedidos/{id}/agregar-item(id=${pedido.id})}" th:object="${agregarItemForm}" method="post" class="row g-2 align-items-end">
+                        <div class="col-md-6">
+                            <select th:field="*{platoId}" class="form-select form-select-sm" required>
+                                <option value="">-- Seleccione plato --</option>
+                                <option th:each="pl : ${platosDisponibles}" th:value="${pl.id}"
+                                        th:text="${pl.nombre + ' ($' + #numbers.formatDecimal(pl.precio, 1, 'POINT', 0, 'COMMA') + ' · Stock: ' + pl.stock + ')'}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <input type="number" min="1" th:field="*{cantidad}" class="form-control form-control-sm" placeholder="Cant.">
+                        </div>
+                        <div class="col-md-2">
+                            <input type="text" th:field="*{notas}" class="form-control form-control-sm" placeholder="Notas">
+                        </div>
+                        <div class="col-md-2 d-grid">
+                            <button type="submit" class="btn btn-sm btn-outline-primary">Adicionar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Historial de estados -->
+            <div class="card card-panel p-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-clock-history me-2"></i>Trazabilidad de Estados</h5>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-start" th:each="h : ${historial}">
+                        <div>
+                            <span class="badge" th:classappend="'bg-' + ${h.estadoNuevo.badgeColor}" th:text="${h.estadoNuevo.etiqueta}"></span>
+                            <span class="ms-2 fw-semibold" th:text="${h.comentario}"></span>
+                            <div class="small text-muted" th:if="${h.usuario != null}" th:text="'Registrado por: ' + ${h.usuario.nombreCompleto}"></div>
+                        </div>
+                        <span class="small text-muted" th:text="${#temporals.format(h.fechaCambio, 'dd/MM/yyyy HH:mm')}"></span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Columna derecha: Informacion contextual y acciones de estado -->
+        <div class="col-lg-4">
+            <div class="card card-panel p-4 mb-4">
+                <h5 class="fw-bold mb-3">Datos de Atención</h5>
+                <dl class="row small mb-0">
+                    <dt class="col-5 text-muted" th:if="${pedido.mesa != null}">Mesa:</dt>
+                    <dd class="col-7 fw-bold" th:if="${pedido.mesa != null}" th:text="${pedido.mesa.codigo + ' (' + pedido.mesa.ubicacion + ')'}"></dd>
+
+                    <dt class="col-5 text-muted" th:if="${pedido.reserva != null}">Reserva origen:</dt>
+                    <dd class="col-7" th:if="${pedido.reserva != null}" th:text="${pedido.reserva.codigoReserva}"></dd>
+
+                    <dt class="col-5 text-muted" th:if="${pedido.cliente != null}">Cliente:</dt>
+                    <dd class="col-7 fw-semibold" th:if="${pedido.cliente != null}" th:text="${pedido.cliente.nombreCompleto}"></dd>
+
+                    <dt class="col-5 text-muted" th:if="${pedido.direccionEntrega != null}">Dirección:</dt>
+                    <dd class="col-7" th:if="${pedido.direccionEntrega != null}" th:text="${pedido.direccionEntrega}"></dd>
+
+                    <dt class="col-5 text-muted" th:if="${pedido.telefonoContacto != null}">Teléfono:</dt>
+                    <dd class="col-7" th:if="${pedido.telefonoContacto != null}" th:text="${pedido.telefonoContacto}"></dd>
+
+                    <dt class="col-5 text-muted" th:if="${pedido.domiciliario != null}">Domiciliario:</dt>
+                    <dd class="col-7" th:if="${pedido.domiciliario != null}" th:text="${pedido.domiciliario.nombreCompleto}"></dd>
+
+                    <dt class="col-5 text-muted" th:if="${pedido.observaciones != null}">Observaciones:</dt>
+                    <dd class="col-7" th:if="${pedido.observaciones != null}" th:text="${pedido.observaciones}"></dd>
+
+                    <dt class="col-5 text-danger" th:if="${pedido.motivoCancelacion != null}">Motivo cancelación:</dt>
+                    <dd class="col-7 text-danger fw-semibold" th:if="${pedido.motivoCancelacion != null}" th:text="${pedido.motivoCancelacion}"></dd>
+                </dl>
+            </div>
+
+            <!-- Controles de avance de estado segun rol y etapa -->
+            <div class="card card-panel p-4" th:if="${pedido.estado.esActivo()}">
+                <h5 class="fw-bold mb-3">Operaciones Disponibles</h5>
+
+                <form sec:authorize="hasAnyRole('ADMIN','COCINA')"
+                      th:if="${pedido.estado.name() == 'RECIBIDO'}"
+                      th:action="@{/pedidos/{id}/cambiar-estado(id=${pedido.id})}" method="post" class="mb-2">
+                    <input type="hidden" name="nuevoEstado" value="EN_PREPARACION">
+                    <input type="hidden" name="comentario" value="Preparación iniciada en cocina">
+                    <button type="submit" class="btn btn-warning w-100 fw-semibold">
+                        <i class="bi bi-fire me-1"></i>Pasar a EN PREPARACIÓN
+                    </button>
+                </form>
+
+                <form sec:authorize="hasAnyRole('ADMIN','COCINA')"
+                      th:if="${pedido.estado.name() == 'EN_PREPARACION'}"
+                      th:action="@{/pedidos/{id}/cambiar-estado(id=${pedido.id})}" method="post" class="mb-2">
+                    <input type="hidden" name="nuevoEstado" value="LISTO">
+                    <input type="hidden" name="comentario" value="Platos terminados y listos para entrega">
+                    <button type="submit" class="btn btn-info w-100 fw-semibold">
+                        <i class="bi bi-check2-all me-1"></i>Marcar como LISTO
+                    </button>
+                </form>
+
+                <form sec:authorize="hasAnyRole('ADMIN','MESERO','DOMICILIARIO')"
+                      th:if="${pedido.estado.name() == 'LISTO'}"
+                      th:action="@{/pedidos/{id}/cambiar-estado(id=${pedido.id})}" method="post" class="mb-2">
+                    <input type="hidden" name="nuevoEstado" value="ENTREGADO">
+                    <input type="hidden" name="comentario" value="Pedido entregado satisfactoriamente al comensal">
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                        <i class="bi bi-hand-thumbs-up me-1"></i>Confirmar ENTREGADO
+                    </button>
+                </form>
+
+                <a sec:authorize="hasAnyRole('ADMIN','MESERO','DOMICILIARIO')"
+                   th:if="${pedido.estado.name() == 'ENTREGADO'}"
+                   th:href="@{/pagos/nuevo(pedidoId=${pedido.id})}"
+                   class="btn btn-success w-100 fw-semibold mb-2">
+                    <i class="bi bi-credit-card me-1"></i>Proceder al Pago y Cierre
+                </a>
+
+                <!-- Cancelacion controlada con reposicion de stock -->
+                <div th:if="${pedido.estado.name() == 'RECIBIDO' or pedido.estado.name() == 'EN_PREPARACION'}" class="border-top pt-3 mt-3">
+                    <form th:action="@{/pedidos/{id}/cambiar-estado(id=${pedido.id})}" method="post">
+                        <input type="hidden" name="nuevoEstado" value="CANCELADO">
+                        <label class="form-label small fw-semibold text-danger">Cancelar pedido (repone inventario):</label>
+                        <input type="text" name="comentario" class="form-control form-control-sm mb-2"
+                               placeholder="Indique motivo de cancelación..." required>
+                        <button type="submit" class="btn btn-sm btn-outline-danger w-100">Cancelar Pedido</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

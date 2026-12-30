@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${modoEdicion ? 'Editar Categoría' : 'Nueva Categoría'})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container pb-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card card-panel p-4">
+                <h3 class="fw-bold mb-3" th:text="${modoEdicion ? 'Editar Categoría' : 'Registrar Nueva Categoría'}"></h3>
+                <div th:replace="~{fragments/layout :: alertas}"></div>
+
+                <form th:action="@{/categorias/guardar}" th:object="${categoriaForm}" method="post" novalidate>
+                    <input type="hidden" th:field="*{id}">
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Nombre de la categoría *</label>
+                        <input type="text" th:field="*{nombre}" class="form-control"
+                               th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{nombre}"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Descripción</label>
+                        <textarea th:field="*{descripcion}" rows="3" class="form-control"
+                                  th:classappend="${#fields.hasErrors('descripcion')} ? 'is-invalid'"></textarea>
+                        <div class="invalid-feedback" th:errors="*{descripcion}"></div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Orden visual *</label>
+                            <input type="number" min="1" th:field="*{ordenVisual}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('ordenVisual')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{ordenVisual}"></div>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                            <div class="form-check mb-2">
+                                <input type="checkbox" th:field="*{activa}" class="form-check-input" id="chkActiva">
+                                <label for="chkActiva" class="form-check-label fw-semibold">Categoría activa</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a th:href="@{/categorias}" class="btn btn-light">Cancelar</a>
+                        <button type="submit" class="btn btn-pacifico px-4">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

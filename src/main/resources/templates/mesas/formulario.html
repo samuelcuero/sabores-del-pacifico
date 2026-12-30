@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${modoEdicion ? 'Editar Mesa' : 'Nueva Mesa'})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container pb-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card card-panel p-4">
+                <h3 class="fw-bold mb-3" th:text="${modoEdicion ? 'Editar Mesa' : 'Registrar Nueva Mesa'}"></h3>
+                <div th:replace="~{fragments/layout :: alertas}"></div>
+
+                <form th:action="@{/mesas/guardar}" th:object="${mesaForm}" method="post" novalidate>
+                    <input type="hidden" th:field="*{id}">
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Código de mesa *</label>
+                            <input type="text" th:field="*{codigo}" placeholder="Ej: M-09" class="form-control"
+                                   th:classappend="${#fields.hasErrors('codigo')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{codigo}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Capacidad (personas) *</label>
+                            <input type="number" min="1" max="30" th:field="*{capacidad}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('capacidad')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{capacidad}"></div>
+                        </div>
+
+                        <div class="col-md-7">
+                            <label class="form-label fw-semibold">Ubicación *</label>
+                            <input type="text" th:field="*{ubicacion}" placeholder="Salón Principal / Terraza Marina / VIP" class="form-control"
+                                   th:classappend="${#fields.hasErrors('ubicacion')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{ubicacion}"></div>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label fw-semibold">Estado inicial *</label>
+                            <select th:field="*{estado}" class="form-select"
+                                    th:classappend="${#fields.hasErrors('estado')} ? 'is-invalid'">
+                                <option th:each="e : ${estadosMesa}" th:value="${e}" th:text="${e.etiqueta}"></option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{estado}"></div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input type="checkbox" th:field="*{activa}" id="chkMesaActiva" class="form-check-input">
+                                <label for="chkMesaActiva" class="form-check-label fw-semibold">Mesa habilitada en el salón</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a th:href="@{/mesas}" class="btn btn-light">Cancelar</a>
+                        <button type="submit" class="btn btn-pacifico px-4">Guardar Mesa</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

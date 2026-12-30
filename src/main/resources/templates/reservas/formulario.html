@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Nueva Reserva')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container pb-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card card-panel p-4">
+                <h3 class="fw-bold mb-1">Registrar Reserva de Mesa</h3>
+                <p class="text-muted small mb-3">Horario habilitado: 11:00 a 22:00 · Separación mínima de 2 horas por mesa.</p>
+                <div th:replace="~{fragments/layout :: alertas}"></div>
+
+                <form th:action="@{/reservas/guardar}" th:object="${reservaForm}" method="post" novalidate>
+                    <div class="row g-3">
+                        <div class="col-12" sec:authorize="hasAnyRole('ADMIN','MESERO')">
+                            <label class="form-label fw-semibold">Cliente *</label>
+                            <select th:field="*{clienteId}" class="form-select"
+                                    th:classappend="${#fields.hasErrors('clienteId')} ? 'is-invalid'">
+                                <option value="">-- Seleccione cliente --</option>
+                                <option th:each="c : ${clientes}" th:value="${c.id}"
+                                        th:text="${c.nombreCompleto + ' (' + c.documento + ' · ' + c.telefono + ')'}"></option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{clienteId}"></div>
+                        </div>
+
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold">Mesa solicitada *</label>
+                            <select th:field="*{mesaId}" class="form-select"
+                                    th:classappend="${#fields.hasErrors('mesaId')} ? 'is-invalid'">
+                                <option value="">-- Seleccione mesa --</option>
+                                <option th:each="m : ${mesas}" th:value="${m.id}"
+                                        th:text="${m.codigo + ' · ' + m.ubicacion + ' (Máx. ' + m.capacidad + ' personas)'}"></option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{mesaId}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">N.º Personas *</label>
+                            <input type="number" min="1" max="30" th:field="*{numeroPersonas}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('numeroPersonas')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{numeroPersonas}"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Fecha de reserva *</label>
+                            <input type="date" th:field="*{fechaReserva}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('fechaReserva')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{fechaReserva}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Hora (11:00 - 22:00) *</label>
+                            <input type="time" th:field="*{horaReserva}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('horaReserva')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{horaReserva}"></div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Observaciones especiales</label>
+                            <textarea th:field="*{observaciones}" rows="2" class="form-control"
+                                      placeholder="Ej: silla para bebé, cumpleaños, alergias alimentarias..."
+                                      th:classappend="${#fields.hasErrors('observaciones')} ? 'is-invalid'"></textarea>
+                            <div class="invalid-feedback" th:errors="*{observaciones}"></div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a th:href="@{/reservas}" class="btn btn-light">Cancelar</a>
+                        <button type="submit" class="btn btn-pacifico px-4">Confirmar Solicitud</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

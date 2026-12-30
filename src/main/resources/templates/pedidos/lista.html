@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Gestión de Pedidos')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container pb-4">
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="fw-bold mb-0">Pedidos y Cuentas</h2>
+            <p class="text-muted small mb-0">Seguimiento desde recepción y preparación hasta entrega y cierre de pago.</p>
+        </div>
+        <div class="d-flex gap-2 mt-2 mt-md-0">
+            <a sec:authorize="hasAnyRole('ADMIN','MESERO')" th:href="@{/pedidos/nuevo(tipo='MESA')}" class="btn btn-pacifico">
+                <i class="bi bi-plus-circle me-1"></i>Pedido en Mesa
+            </a>
+            <a sec:authorize="hasAnyRole('ADMIN','MESERO','CLIENTE')" th:href="@{/pedidos/nuevo(tipo='DOMICILIO')}" class="btn btn-accent">
+                <i class="bi bi-bicycle me-1"></i>Pedido a Domicilio
+            </a>
+        </div>
+    </div>
+
+    <div class="card card-panel p-3 mb-4">
+        <form th:action="@{/pedidos}" method="get" class="row g-2 align-items-end">
+            <div class="col-md-3" sec:authorize="hasAnyRole('ADMIN','MESERO','COCINA')">
+                <label class="form-label small fw-semibold mb-1">Canal / Tipo</label>
+                <select name="tipo" class="form-select">
+                    <option value="">Todos</option>
+                    <option th:each="t : ${tiposPedido}" th:value="${t}" th:text="${t.etiqueta}"
+                            th:selected="${tipo != null and tipo == t}"></option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Estado</label>
+                <select name="estado" class="form-select">
+                    <option value="">Todos</option>
+                    <option th:each="e : ${estadosPedido}" th:value="${e}" th:text="${e.etiqueta}"
+                            th:selected="${estado != null and estado == e}"></option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Desde</label>
+                <input type="date" name="desde" th:value="${desde}" class="form-control">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Hasta</label>
+                <input type="date" name="hasta" th:value="${hasta}" class="form-control">
+            </div>
+            <div class="col-md-2 d-flex gap-1">
+                <button type="submit" class="btn btn-outline-dark flex-grow-1">Filtrar</button>
+                <a th:href="@{/pedidos}" class="btn btn-light">X</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card card-panel p-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>N.º Pedido</th>
+                    <th>Fecha/Hora</th>
+                    <th>Tipo</th>
+                    <th>Mesa / Cliente</th>
+                    <th>Estado</th>
+                    <th class="text-end">Total</th>
+                    <th class="text-end">Acción</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${pedidos}">
+                    <td><code class="fw-bold" th:text="${p.numeroPedido}"></code></td>
+                    <td class="small" th:text="${#temporals.format(p.fechaCreacion, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td><span class="badge" th:classappend="'bg-' + ${p.tipo.badgeColor}" th:text="${p.tipo.etiqueta}"></span></td>
+                    <td>
+                        <span th:if="${p.mesa != null}" class="fw-bold me-1" th:text="'Mesa ' + ${p.mesa.codigo}"></span>
+                        <span th:if="${p.cliente != null}" th:text="${p.cliente.nombreCompleto}"></span>
+                        <span th:if="${p.mesa == null and p.cliente == null}" class="text-muted">Mostrador</span>
+                    </td>
+                    <td><span class="badge" th:classappend="'bg-' + ${p.estado.badgeColor}" th:text="${p.estado.etiqueta}"></span></td>
+                    <td class="text-end fw-bold" th:text="'$' + ${#numbers.formatDecimal(p.total, 1, 'POINT', 0, 'COMMA')}"></td>
+                    <td class="text-end">
+                        <a th:href="@{/pedidos/{id}(id=${p.id})}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-eye me-1"></i>Ver / Gestionar
+                        </a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(pedidos)}">
+                    <td colspan="7" class="text-center text-muted py-4">No se encontraron pedidos para los criterios seleccionados.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Pagos y Cierre de Cuenta')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container pb-4">
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="fw-bold mb-0">Registro Histórico de Pagos</h2>
+            <p class="text-muted small mb-0">Comprobantes de liquidación y cierre de cuentas de mesa y domicilio.</p>
+        </div>
+        <a th:href="@{/pedidos(estado='ENTREGADO')}" class="btn btn-pacifico">
+            <i class="bi bi-receipt me-1"></i>Ver Pedidos Pendientes de Cobro
+        </a>
+    </div>
+
+    <div class="card card-panel p-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Referencia</th>
+                    <th>Fecha/Hora</th>
+                    <th>Pedido</th>
+                    <th>Método de Pago</th>
+                    <th class="text-end">Total</th>
+                    <th class="text-end">Recibido</th>
+                    <th class="text-end">Cambio</th>
+                    <th class="text-end">Recibo</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="pg : ${pagos}">
+                    <td><code th:text="${pg.referenciaTransaccion}"></code></td>
+                    <td class="small" th:text="${#temporals.format(pg.fechaPago, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td>
+                        <a th:href="@{/pedidos/{id}(id=${pg.pedido.id})}" class="fw-semibold text-decoration-none"
+                           th:text="${pg.pedido.numeroPedido}"></a>
+                    </td>
+                    <td th:text="${pg.metodoPago.etiqueta}"></td>
+                    <td class="text-end fw-bold" th:text="'$' + ${#numbers.formatDecimal(pg.montoTotal, 1, 'POINT', 0, 'COMMA')}"></td>
+                    <td class="text-end" th:text="'$' + ${#numbers.formatDecimal(pg.montoRecibido, 1, 'POINT', 0, 'COMMA')}"></td>
+                    <td class="text-end text-muted" th:text="'$' + ${#numbers.formatDecimal(pg.cambio, 1, 'POINT', 0, 'COMMA')}"></td>
+                    <td class="text-end">
+                        <a th:href="@{/pagos/{id}(id=${pg.id})}" class="btn btn-sm btn-outline-success">Ver Recibo</a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(pagos)}">
+                    <td colspan="8" class="text-center text-muted py-4">Aún no se han registrado pagos.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

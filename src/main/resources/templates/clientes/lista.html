@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Directorio de Clientes')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container pb-4">
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="fw-bold mb-0">Directorio de Clientes</h2>
+            <p class="text-muted small mb-0">Clientes de reservas en salón y entregas a domicilio.</p>
+        </div>
+        <a sec:authorize="hasAnyRole('ADMIN','MESERO')" th:href="@{/clientes/nuevo}" class="btn btn-pacifico">
+            <i class="bi bi-person-plus me-1"></i>Registrar Cliente
+        </a>
+    </div>
+
+    <div class="card card-panel p-3 mb-4">
+        <form th:action="@{/clientes}" method="get" class="row g-2 align-items-center">
+            <div class="col-md-10">
+                <input type="text" name="filtro" th:value="${filtro}" class="form-control"
+                       placeholder="Buscar por documento, nombre, teléfono o correo...">
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-outline-dark"><i class="bi bi-search me-1"></i>Buscar</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card card-panel p-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Documento</th>
+                    <th>Cliente</th>
+                    <th>Teléfono</th>
+                    <th>Dirección de Domicilio</th>
+                    <th>Cuenta Web</th>
+                    <th>Estado</th>
+                    <th class="text-end" sec:authorize="hasAnyRole('ADMIN','MESERO')">Acciones</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${clientes}">
+                    <td class="fw-semibold" th:text="${c.documento}"></td>
+                    <td>
+                        <div class="fw-bold" th:text="${c.nombreCompleto}"></div>
+                        <div class="small text-muted" th:text="${c.email}"></div>
+                    </td>
+                    <td th:text="${c.telefono}"></td>
+                    <td>
+                        <div th:text="${c.direccion ?: 'Sin dirección registrada'}"></div>
+                        <div class="small text-muted" th:if="${c.referenciaDireccion}" th:text="${c.referenciaDireccion}"></div>
+                    </td>
+                    <td>
+                        <span th:if="${c.usuario != null}" class="badge bg-info text-dark" th:text="${c.usuario.username}"></span>
+                        <span th:if="${c.usuario == null}" class="text-muted small">Mostrador</span>
+                    </td>
+                    <td>
+                        <span class="badge" th:classappend="${c.activo ? 'bg-success' : 'bg-secondary'}"
+                              th:text="${c.activo ? 'Activo' : 'Inactivo'}"></span>
+                    </td>
+                    <td class="text-end" sec:authorize="hasAnyRole('ADMIN','MESERO')">
+                        <div class="d-inline-flex gap-1">
+                            <a th:href="@{/clientes/{id}/editar(id=${c.id})}" class="btn btn-sm btn-outline-primary">Editar</a>
+                            <form sec:authorize="hasRole('ADMIN')" th:action="@{/clientes/{id}/alternar-estado(id=${c.id})}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary"
+                                        th:text="${c.activo ? 'Inactivar' : 'Activar'}"></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(clientes)}">
+                    <td colspan="7" class="text-center text-muted py-4">No se encontraron clientes con ese criterio.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

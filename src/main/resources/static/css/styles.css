@@ -1,0 +1,163 @@
+:root {
+    --pacifico-primary: #0f4c5c;
+    --pacifico-dark: #09313b;
+    --pacifico-accent: #e36414;
+    --pacifico-gold: #fb8b24;
+    --pacifico-sand: #f8f6f2;
+}
+
+body {
+    background-color: var(--pacifico-sand);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.navbar-pacifico {
+    background: linear-gradient(135deg, var(--pacifico-dark) 0%, var(--pacifico-primary) 100%);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+}
+
+.btn-pacifico {
+    background-color: var(--pacifico-primary);
+    border-color: var(--pacifico-primary);
+    color: #ffffff;
+}
+
+.btn-pacifico:hover {
+    background-color: var(--pacifico-dark);
+    border-color: var(--pacifico-dark);
+    color: #ffffff;
+}
+
+.btn-accent {
+    background-color: var(--pacifico-accent);
+    border-color: var(--pacifico-accent);
+    color: #ffffff;
+}
+
+.btn-accent:hover {
+    background-color: #c4510b;
+    border-color: #c4510b;
+    color: #ffffff;
+}
+
+.card-kpi {
+    border: none;
+    border-radius: 0.75rem;
+    box-shadow: 0 4px 14px rgba(15, 76, 92, 0.08);
+    transition: transform 0.15s ease-in-out;
+}
+
+.card-kpi:hover {
+    transform: translateY(-2px);
+}
+
+.card-panel {
+    border: none;
+    border-radius: 0.75rem;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+}
+
+.hero-auth {
+    background: linear-gradient(135deg, var(--pacifico-dark) 0%, var(--pacifico-primary) 70%, #1b6b7d 100%);
+    color: #ffffff;
+    border-radius: 1rem;
+}
+
+.hero-landing {
+    background: linear-gradient(135deg, var(--pacifico-dark) 0%, var(--pacifico-primary) 65%, #196476 100%);
+    color: #ffffff;
+    border-radius: 1.25rem;
+    box-shadow: 0 12px 30px rgba(9, 49, 59, 0.18);
+}
+
+.feature-icon {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(15, 76, 92, 0.1);
+    color: var(--pacifico-primary);
+    font-size: 1.35rem;
+}
+
+.kds-column {
+    background-color: #eef2f5;
+    border-radius: 0.75rem;
+    min-height: 420px;
+}
+
+.mesa-card {
+    border-left: 5px solid var(--pacifico-primary);
+}
+
+footer {
+    margin-top: auto;
+    background-color: #ffffff;
+    border-top: 1px solid #e5e7eb;
+}
+
+.print-only {
+    display: none;
+}
+
+@media print {
+    @page {
+        margin: 12mm;
+    }
+
+    body {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        min-height: auto;
+    }
+
+    .no-print,
+    .navbar,
+    footer,
+    .btn {
+        display: none !important;
+    }
+
+    .print-only {
+        display: block !important;
+    }
+
+    main.container {
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .card,
+    .card-panel,
+    .card-kpi,
+    .receipt-card {
+        box-shadow: none !important;
+        border: 1px solid #d1d5db !important;
+        break-inside: avoid;
+    }
+
+    .receipt-card {
+        border: none !important;
+        padding: 0 !important;
+    }
+
+    .col-lg-7,
+    .col-lg-6,
+    .col-lg-5 {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    .badge {
+        border: 1px solid #6b7280;
+        color: #111827 !important;
+        background-color: transparent !important;
+    }
+}

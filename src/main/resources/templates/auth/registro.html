@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Registro de Cliente')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-3">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card card-panel p-4 p-md-5">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h3 class="fw-bold mb-1">Registro de Nuevo Cliente</h3>
+                        <p class="text-muted small mb-0">Cree su cuenta para realizar reservas de mesa y pedidos a domicilio.</p>
+                    </div>
+                    <a th:href="@{/login}" class="btn btn-outline-secondary btn-sm">Volver al Login</a>
+                </div>
+
+                <div th:replace="~{fragments/layout :: alertas}"></div>
+
+                <form th:action="@{/registro}" th:object="${registroForm}" method="post" novalidate>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Nombre completo *</label>
+                            <input type="text" th:field="*{nombreCompleto}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('nombreCompleto')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{nombreCompleto}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Documento de identidad *</label>
+                            <input type="text" th:field="*{documento}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('documento')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{documento}"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Correo electrónico *</label>
+                            <input type="email" th:field="*{email}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{email}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Teléfono / Celular *</label>
+                            <input type="text" th:field="*{telefono}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('telefono')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{telefono}"></div>
+                        </div>
+
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold">Dirección para domicilios *</label>
+                            <input type="text" th:field="*{direccion}" class="form-control"
+                                   placeholder="Calle / Carrera / Barrio"
+                                   th:classappend="${#fields.hasErrors('direccion')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{direccion}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Referencia / Apto</label>
+                            <input type="text" th:field="*{referenciaDireccion}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('referenciaDireccion')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{referenciaDireccion}"></div>
+                        </div>
+
+                        <hr class="my-3">
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Usuario de acceso *</label>
+                            <input type="text" th:field="*{username}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{username}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Contraseña (mín. 8) *</label>
+                            <input type="password" th:field="*{password}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{password}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Confirmar contraseña *</label>
+                            <input type="password" th:field="*{confirmarPassword}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('confirmarPassword')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{confirmarPassword}"></div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 d-flex justify-content-end gap-2">
+                        <a th:href="@{/login}" class="btn btn-light">Cancelar</a>
+                        <button type="submit" class="btn btn-pacifico px-4">
+                            <i class="bi bi-person-plus me-1"></i>Crear Cuenta
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

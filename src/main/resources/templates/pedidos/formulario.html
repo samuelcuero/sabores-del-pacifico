@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Nuevo Pedido')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container pb-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card card-panel p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h3 class="fw-bold mb-0">Registrar Nuevo Pedido</h3>
+                        <p class="text-muted small mb-0">
+                            Los precios, existencias, recargo de domicilio ($<span th:text="${#numbers.formatDecimal(costoDomicilioBase, 1, 'POINT', 0, 'COMMA')}">5.000</span>)
+                            y el importe total se validan y recalculan en el servidor.
+                        </p>
+                    </div>
+                    <a th:href="@{/pedidos}" class="btn btn-outline-secondary btn-sm">Volver</a>
+                </div>
+
+                <div th:replace="~{fragments/layout :: alertas}"></div>
+
+                <form th:action="@{/pedidos/guardar}" th:object="${pedidoForm}" method="post" novalidate>
+                    <input type="hidden" th:field="*{reservaId}">
+
+                    <!-- Datos generales segun rol -->
+                    <div class="row g-3 mb-4" sec:authorize="hasAnyRole('ADMIN','MESERO')">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Modalidad del pedido *</label>
+                            <select th:field="*{tipo}" id="selectTipoPedido" class="form-select">
+                                <option value="MESA">Atención en Mesa</option>
+                                <option value="DOMICILIO">Entrega a Domicilio</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4" id="bloqueMesa">
+                            <label class="form-label fw-semibold">Mesa *</label>
+                            <select th:field="*{mesaId}" class="form-select"
+                                    th:classappend="${#fields.hasErrors('mesaId')} ? 'is-invalid'">
+                                <option value="">-- Seleccione mesa disponible --</option>
+                                <option th:each="m : ${mesasDisponibles}" th:value="${m.id}"
+                                        th:text="${m.codigo + ' · ' + m.ubicacion + ' (' + m.capacidad + ' puestos - ' + m.estado.etiqueta + ')'}"></option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{mesaId}"></div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Cliente (obligatorio en domicilio)</label>
+                            <select th:field="*{clienteId}" class="form-select"
+                                    th:classappend="${#fields.hasErrors('clienteId')} ? 'is-invalid'">
+                                <option value="">-- Consumidor en salón / Seleccionar --</option>
+                                <option th:each="c : ${clientes}" th:value="${c.id}"
+                                        th:text="${c.nombreCompleto + ' (' + c.documento + ')'}"></option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{clienteId}"></div>
+                        </div>
+
+                        <div class="col-md-5 bloque-domicilio">
+                            <label class="form-label fw-semibold">Dirección de entrega</label>
+                            <input type="text" th:field="*{direccionEntrega}" class="form-control"
+                                   placeholder="Si se omite, se usa la del cliente"
+                                   th:classappend="${#fields.hasErrors('direccionEntrega')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{direccionEntrega}"></div>
+                        </div>
+                        <div class="col-md-3 bloque-domicilio">
+                            <label class="form-label fw-semibold">Teléfono contacto</label>
+                            <input type="text" th:field="*{telefonoContacto}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('telefonoContacto')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{telefonoContacto}"></div>
+                        </div>
+                        <div class="col-md-4 bloque-domicilio">
+                            <label class="form-label fw-semibold">Domiciliario asignado</label>
+                            <select th:field="*{domiciliarioId}" class="form-select">
+                                <option value="">-- Asignar luego --</option>
+                                <option th:each="d : ${domiciliarios}" th:value="${d.id}" th:text="${d.nombreCompleto}"></option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Vista simplificada para CLIENTE (siempre domicilio) -->
+                    <div class="row g-3 mb-4" sec:authorize="hasRole('CLIENTE')">
+                        <input type="hidden" name="tipo" value="DOMICILIO">
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold">Dirección de entrega *</label>
+                            <input type="text" th:field="*{direccionEntrega}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('direccionEntrega')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{direccionEntrega}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Teléfono de contacto *</label>
+                            <input type="text" th:field="*{telefonoContacto}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('telefonoContacto')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{telefonoContacto}"></div>
+                        </div>
+                    </div>
+
+                    <!-- Detalle de platos -->
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-basket2 me-2"></i>Ítems del Pedido</h5>
+                        <button type="button" id="btnAgregarFila" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-plus-lg me-1"></i>Añadir otra línea
+                        </button>
+                    </div>
+
+                    <div class="table-responsive mb-3">
+                        <table class="table table-bordered align-middle" id="tablaItemsPedido">
+                            <thead class="table-light">
+                            <tr>
+                                <th style="width: 52%;">Plato del Menú</th>
+                                <th style="width: 15%;">Cantidad</th>
+                                <th style="width: 33%;">Notas de cocina (opcional)</th>
+                            </tr>
+                            </thead>
+                            <tbody id="cuerpoItems">
+                            <tr th:each="item, stat : *{items}" class="fila-item">
+                                <td>
+                                    <select th:field="*{items[__${stat.index}__].platoId}" class="form-select select-plato">
+                                        <option value="">-- Sin seleccionar --</option>
+                                        <option th:each="pl : ${platosDisponibles}"
+                                                th:value="${pl.id}"
+                                                th:attr="data-precio=${pl.precio}"
+                                                th:text="${pl.nombre + ' — $' + #numbers.formatDecimal(pl.precio, 1, 'POINT', 0, 'COMMA') + ' (Stock: ' + pl.stock + ')'}"></option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <input type="number" min="1" max="50"
+                                           th:field="*{items[__${stat.index}__].cantidad}"
+                                           class="form-control input-cantidad">
+                                </td>
+                                <td>
+                                    <input type="text"
+                                           th:field="*{items[__${stat.index}__].notas}"
+                                           placeholder="Ej: sin cebolla, bajo picante"
+                                           class="form-control">
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Observaciones generales del pedido</label>
+                        <input type="text" th:field="*{observaciones}" class="form-control"
+                               placeholder="Indicaciones generales de servicio o entrega">
+                    </div>
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-center bg-light rounded p-3 mt-4">
+                        <div class="small text-muted">
+                            Estimado preliminar en pantalla: <strong class="fs-5 text-dark" id="estimadoTotal">$0</strong>
+                            <span class="d-block">(El servidor recalcula el importe definitivo al confirmar)</span>
+                        </div>
+                        <div class="d-flex gap-2 mt-2 mt-md-0">
+                            <a th:href="@{/pedidos}" class="btn btn-light">Cancelar</a>
+                            <button type="submit" class="btn btn-pacifico px-4 fw-semibold">
+                                <i class="bi bi-send-check me-1"></i>Confirmar y Enviar a Cocina
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+<script th:inline="javascript">
+    (function () {
+        const costoDomicilio = /*[[${costoDomicilioBase}]]*/ 5000;
+        const selectTipo = document.getElementById('selectTipoPedido');
+        const bloqueMesa = document.getElementById('bloqueMesa');
+        const bloquesDomicilio = document.querySelectorAll('.bloque-domicilio');
+        const cuerpoItems = document.getElementById('cuerpoItems');
+        const btnAgregarFila = document.getElementById('btnAgregarFila');
+        const estimadoTotal = document.getElementById('estimadoTotal');
+
+        function actualizarVisibilidadCanal() {
+            if (!selectTipo) return;
+            const esMesa = selectTipo.value === 'MESA';
+            if (bloqueMesa) bloqueMesa.style.display = esMesa ? '' : 'none';
+            bloquesDomicilio.forEach(el => el.style.display = esMesa ? 'none' : '');
+            calcularEstimado();
+        }
+
+        function calcularEstimado() {
+            let suma = 0;
+            document.querySelectorAll('.fila-item').forEach(fila => {
+                const sel = fila.querySelector('.select-plato');
+                const cantInput = fila.querySelector('.input-cantidad');
+                if (sel && sel.selectedIndex > 0) {
+                    const opt = sel.options[sel.selectedIndex];
+                    const precio = parseFloat(opt.getAttribute('data-precio') || '0');
+                    const cant = parseInt(cantInput.value || '0', 10);
+                    if (cant > 0) suma += precio * cant;
+                }
+            });
+            const esDomicilio = !selectTipo || selectTipo.value === 'DOMICILIO';
+            if (suma > 0 && esDomicilio) {
+                suma += parseFloat(costoDomicilio);
+            }
+            estimadoTotal.textContent = '$' + suma.toLocaleString('es-CO');
+        }
+
+        if (btnAgregarFila) {
+            btnAgregarFila.addEventListener('click', function () {
+                const filas = cuerpoItems.querySelectorAll('.fila-item');
+                const nuevoIdx = filas.length;
+                const clon = filas[0].cloneNode(true);
+                clon.querySelectorAll('select, input').forEach(el => {
+                    if (el.name) el.name = el.name.replace(/items\[\d+\]/, 'items[' + nuevoIdx + ']');
+                    if (el.id) el.id = el.id.replace(/items\d+/, 'items' + nuevoIdx);
+                    if (el.tagName === 'SELECT') el.selectedIndex = 0;
+                    else if (el.type === 'number') el.value = '1';
+                    else el.value = '';
+                });
+                cuerpoItems.appendChild(clon);
+                clon.addEventListener('change', calcularEstimado);
+                clon.addEventListener('input', calcularEstimado);
+            });
+        }
+
+        if (selectTipo) selectTipo.addEventListener('change', actualizarVisibilidadCanal);
+        cuerpoItems.addEventListener('change', calcularEstimado);
+        cuerpoItems.addEventListener('input', calcularEstimado);
+
+        actualizarVisibilidadCanal();
+        calcularEstimado();
+    })();
+</script>
+</body>
+</html>

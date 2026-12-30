@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${modoEdicion ? 'Editar Plato' : 'Nuevo Plato'})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container pb-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card card-panel p-4">
+                <h3 class="fw-bold mb-3" th:text="${modoEdicion ? 'Editar Plato del Menú' : 'Registrar Nuevo Plato'}"></h3>
+                <div th:replace="~{fragments/layout :: alertas}"></div>
+
+                <form th:action="@{/platos/guardar}" th:object="${platoForm}" method="post" novalidate>
+                    <input type="hidden" th:field="*{id}">
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Código único *</label>
+                            <input type="text" th:field="*{codigo}" placeholder="Ej: PLT-005" class="form-control"
+                                   th:classappend="${#fields.hasErrors('codigo')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{codigo}"></div>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold">Categoría *</label>
+                            <select th:field="*{categoriaId}" class="form-select"
+                                    th:classappend="${#fields.hasErrors('categoriaId')} ? 'is-invalid'">
+                                <option value="">-- Seleccione categoría --</option>
+                                <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}"></option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{categoriaId}"></div>
+                        </div>
+
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold">Nombre del plato *</label>
+                            <input type="text" th:field="*{nombre}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{nombre}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Precio unitario (COP) *</label>
+                            <input type="number" step="0.01" min="500" th:field="*{precio}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('precio')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{precio}"></div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Descripción gastronómica</label>
+                            <textarea th:field="*{descripcion}" rows="2" class="form-control"
+                                      th:classappend="${#fields.hasErrors('descripcion')} ? 'is-invalid'"></textarea>
+                            <div class="invalid-feedback" th:errors="*{descripcion}"></div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Stock actual *</label>
+                            <input type="number" min="0" th:field="*{stock}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('stock')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{stock}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Stock mínimo alerta *</label>
+                            <input type="number" min="0" th:field="*{stockMinimo}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('stockMinimo')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{stockMinimo}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Preparación (min) *</label>
+                            <input type="number" min="1" th:field="*{tiempoPreparacionMin}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('tiempoPreparacionMin')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{tiempoPreparacionMin}"></div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input type="checkbox" th:field="*{disponible}" id="chkDisponible" class="form-check-input">
+                                <label for="chkDisponible" class="form-check-label fw-semibold">Plato disponible en la carta</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a th:href="@{/platos}" class="btn btn-light">Cancelar</a>
+                        <button type="submit" class="btn btn-pacifico px-4">Guardar Plato</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

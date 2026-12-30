@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Comprobante de Pago ' + ${pago.referenciaTransaccion})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container pb-4">
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card card-panel receipt-card p-4 p-md-5">
+                <div class="text-center border-bottom pb-3 mb-4">
+                    <div class="d-inline-flex align-items-center gap-2 mb-1">
+                        <i class="bi bi-water text-warning fs-4 no-print"></i>
+                        <h3 class="fw-bold mb-0">Sabores del Pacífico</h3>
+                    </div>
+                    <p class="small text-muted mb-1">NIT 901.482.310-4 · Malecón Bahía de Buenaventura, Colombia · Tel: (602) 242-8890</p>
+                    <p class="small fw-semibold text-uppercase tracking-wide mb-2">Comprobante de Pago y Cierre de Cuenta</p>
+                    <span class="badge bg-success px-3 py-2" th:text="'Ref: ' + ${pago.referenciaTransaccion}"></span>
+                </div>
+
+                <div class="row small mb-3 g-2">
+                    <div class="col-sm-6">
+                        <div class="text-muted">Pedido liquidado</div>
+                        <div class="fw-bold" th:text="${pedido.numeroPedido}"></div>
+                    </div>
+                    <div class="col-sm-6 text-sm-end">
+                        <div class="text-muted">Fecha y hora de pago</div>
+                        <div class="fw-semibold" th:text="${#temporals.format(pago.fechaPago, 'dd/MM/yyyy HH:mm')}"></div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="text-muted">Cliente</div>
+                        <div class="fw-semibold" th:text="${pedido.cliente != null ? pedido.cliente.nombreCompleto : 'Consumidor Final'}"></div>
+                        <div class="text-muted" th:if="${pedido.cliente != null}" th:text="'Doc: ' + ${pedido.cliente.documento}"></div>
+                    </div>
+                    <div class="col-sm-6 text-sm-end">
+                        <div class="text-muted">Canal de atención</div>
+                        <div class="fw-semibold" th:if="${pedido.mesa != null}"
+                             th:text="'Salón · Mesa ' + ${pedido.mesa.codigo} + ' (' + ${pedido.mesa.ubicacion} + ')'"></div>
+                        <div class="fw-semibold" th:if="${pedido.mesa == null}"
+                             th:text="'Domicilio · ' + (${pedido.direccionEntrega != null ? pedido.direccionEntrega : 'Entrega directa'})"></div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="text-muted">Método de pago</div>
+                        <div class="fw-semibold" th:text="${pago.metodoPago.etiqueta}"></div>
+                    </div>
+                    <div class="col-sm-6 text-sm-end">
+                        <div class="text-muted">Cajero / Recaudador</div>
+                        <div th:text="${pago.registradoPor.nombreCompleto}"></div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-3">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Descripción</th>
+                            <th class="text-center">Cant.</th>
+                            <th class="text-end">V. Unit.</th>
+                            <th class="text-end">Subtotal</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="d : ${pedido.detalles}">
+                            <td th:text="${d.plato.nombre}"></td>
+                            <td class="text-center" th:text="${d.cantidad}"></td>
+                            <td class="text-end text-muted" th:text="'$' + ${#numbers.formatDecimal(d.precioUnitario, 1, 'POINT', 0, 'COMMA')}"></td>
+                            <td class="text-end fw-semibold" th:text="'$' + ${#numbers.formatDecimal(d.subtotal, 1, 'POINT', 0, 'COMMA')}"></td>
+                        </tr>
+                        </tbody>
+                        <tfoot>
+                        <tr>
+                            <td colspan="3" class="text-end text-muted">Subtotal productos:</td>
+                            <td class="text-end" th:text="'$' + ${#numbers.formatDecimal(pedido.subtotal, 1, 'POINT', 0, 'COMMA')}"></td>
+                        </tr>
+                        <tr th:if="${pedido.costoDomicilio > 0}">
+                            <td colspan="3" class="text-end text-muted">Servicio de domicilio:</td>
+                            <td class="text-end" th:text="'$' + ${#numbers.formatDecimal(pedido.costoDomicilio, 1, 'POINT', 0, 'COMMA')}"></td>
+                        </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="bg-light rounded p-3 mb-3 border">
+                    <div class="d-flex justify-content-between fw-bold fs-5">
+                        <span>Total Pagado:</span>
+                        <span class="text-success" th:text="'$' + ${#numbers.formatDecimal(pago.montoTotal, 1, 'POINT', 0, 'COMMA')}"></span>
+                    </div>
+                    <div class="d-flex justify-content-between small text-muted mt-1">
+                        <span>Monto recibido:</span>
+                        <span th:text="'$' + ${#numbers.formatDecimal(pago.montoRecibido, 1, 'POINT', 0, 'COMMA')}"></span>
+                    </div>
+                    <div class="d-flex justify-content-between small text-muted">
+                        <span>Cambio devuelto:</span>
+                        <span th:text="'$' + ${#numbers.formatDecimal(pago.cambio, 1, 'POINT', 0, 'COMMA')}"></span>
+                    </div>
+                </div>
+
+                <p class="small text-muted mb-3" th:if="${pago.observaciones != null and !#strings.isEmpty(pago.observaciones)}">
+                    <strong>Observaciones:</strong> <span th:text="${pago.observaciones}"></span>
+                </p>
+
+                <p class="text-center text-muted small border-top pt-3 mb-0">
+                    ¡Gracias por disfrutar la tradición gastronómica de <strong>Sabores del Pacífico</strong>!
+                </p>
+
+                <div class="d-flex flex-wrap justify-content-between gap-2 mt-4 no-print">
+                    <div class="d-flex gap-2">
+                        <a th:href="@{/pedidos/{id}(id=${pedido.id})}" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-arrow-left me-1"></i>Detalle del Pedido
+                        </a>
+                        <a sec:authorize="hasAnyRole('ADMIN','MESERO')" th:href="@{/pagos}" class="btn btn-outline-dark btn-sm">
+                            Historial de Pagos
+                        </a>
+                    </div>
+                    <button type="button" onclick="window.print()" class="btn btn-pacifico btn-sm px-3">
+                        <i class="bi bi-printer me-1"></i>Imprimir / Guardar PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

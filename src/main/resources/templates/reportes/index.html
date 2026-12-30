@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reportes Consolidados')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container pb-4">
+    <!-- Encabezado exclusivo para impresion -->
+    <div class="print-only border-bottom pb-2 mb-3">
+        <h3 class="fw-bold mb-0">Sabores del Pacífico — Reporte Consolidado de Operaciones</h3>
+        <p class="small text-muted mb-0">
+            Periodo analizado: <span th:text="${#temporals.format(fechaInicio, 'dd/MM/yyyy')}"></span>
+            al <span th:text="${#temporals.format(fechaFin, 'dd/MM/yyyy')}"></span>
+        </p>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 no-print">
+        <div>
+            <h2 class="fw-bold mb-0"><i class="bi bi-bar-chart-line me-2"></i>Reportes de Ventas y Platos Más Vendidos</h2>
+            <p class="text-muted small mb-0">Indicadores consolidados calculados en tiempo real sobre las operaciones cerradas.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a th:href="@{/reportes/exportar/ventas.csv(fechaInicio=${fechaInicio},fechaFin=${fechaFin})}"
+               class="btn btn-sm btn-outline-success">
+                <i class="bi bi-filetype-csv me-1"></i>Exportar Ventas (CSV)
+            </a>
+            <a th:href="@{/reportes/exportar/platos.csv(fechaInicio=${fechaInicio},fechaFin=${fechaFin})}"
+               class="btn btn-sm btn-outline-success">
+                <i class="bi bi-filetype-csv me-1"></i>Exportar Top Platos (CSV)
+            </a>
+            <button type="button" onclick="window.print()" class="btn btn-sm btn-pacifico">
+                <i class="bi bi-printer me-1"></i>Imprimir / PDF
+            </button>
+        </div>
+    </div>
+
+    <!-- Filtro de rango de fechas -->
+    <div class="card card-panel p-3 mb-4 no-print">
+        <form th:action="@{/reportes}" method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold mb-1">Fecha inicial</label>
+                <input type="date" name="fechaInicio" th:value="${fechaInicio}" class="form-control">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold mb-1">Fecha final</label>
+                <input type="date" name="fechaFin" th:value="${fechaFin}" class="form-control">
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-pacifico flex-grow-1"><i class="bi bi-search me-1"></i>Generar Reporte</button>
+                <a th:href="@{/reportes}" class="btn btn-light">Últimos 7 días</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Tarjetas de resumen del periodo -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card card-kpi p-3">
+                <div class="text-muted small">Ingresos Totales del Periodo</div>
+                <div class="fs-3 fw-bold text-success"
+                     th:text="'$' + ${#numbers.formatDecimal(granTotalPeriodo, 1, 'POINT', 0, 'COMMA')}">$0</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-kpi p-3">
+                <div class="text-muted small">Cuentas Cerradas y Pagadas</div>
+                <div class="fs-3 fw-bold text-dark" th:text="${totalPedidosPeriodo}">0</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-kpi p-3">
+                <div class="text-muted small mb-1">Recaudo por Medio de Pago</div>
+                <div class="small" th:each="entry : ${porMetodoPago}">
+                    <span th:text="${entry.key.etiqueta + ':'}"></span>
+                    <strong class="float-end" th:text="'$' + ${#numbers.formatDecimal(entry.value, 1, 'POINT', 0, 'COMMA')}"></strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Tabla 1: Ventas diarias -->
+        <div class="col-lg-7">
+            <div class="card card-panel p-4 h-100">
+                <h5 class="fw-bold mb-3">1. Consolidado de Ventas Diarias</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Fecha</th>
+                            <th class="text-center">Pedidos</th>
+                            <th class="text-end">Salón (Mesa)</th>
+                            <th class="text-end">Domicilio</th>
+                            <th class="text-end">Total Día</th>
+                            <th class="text-end">Ticket Prom.</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="v : ${ventasDiarias}">
+                            <td class="fw-semibold" th:text="${#temporals.format(v.fecha, 'dd/MM/yyyy')}"></td>
+                            <td class="text-center" th:text="${v.cantidadPedidos}"></td>
+                            <td class="text-end" th:text="'$' + ${#numbers.formatDecimal(v.totalMesa, 1, 'POINT', 0, 'COMMA')}"></td>
+                            <td class="text-end" th:text="'$' + ${#numbers.formatDecimal(v.totalDomicilio, 1, 'POINT', 0, 'COMMA')}"></td>
+                            <td class="text-end fw-bold text-success"
+                                th:text="'$' + ${#numbers.formatDecimal(v.totalRecaudado, 1, 'POINT', 0, 'COMMA')}"></td>
+                            <td class="text-end small text-muted"
+                                th:text="'$' + ${#numbers.formatDecimal(v.ticketPromedio, 1, 'POINT', 0, 'COMMA')}"></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(ventasDiarias)}">
+                            <td colspan="6" class="text-center text-muted py-4">No existen ventas pagadas en el rango de fechas consultado.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla 2: Platos mas vendidos -->
+        <div class="col-lg-5">
+            <div class="card card-panel p-4 h-100">
+                <h5 class="fw-bold mb-3">2. Ranking de Platos Más Vendidos</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Plato</th>
+                            <th class="text-center">Unidades</th>
+                            <th class="text-end">Ingresos</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="pl, stat : ${platosMasVendidos}">
+                            <td><span class="badge bg-dark" th:text="${stat.count}"></span></td>
+                            <td>
+                                <div class="fw-semibold" th:text="${pl.nombrePlato}"></div>
+                                <div class="small text-muted" th:text="${pl.nombreCategoria}"></div>
+                            </td>
+                            <td class="text-center fw-bold" th:text="${pl.unidadesVendidas}"></td>
+                            <td class="text-end fw-semibold"
+                                th:text="'$' + ${#numbers.formatDecimal(pl.ingresosGenerados, 1, 'POINT', 0, 'COMMA')}"></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(platosMasVendidos)}">
+                            <td colspan="4" class="text-center text-muted py-4">Sin unidades vendidas en el periodo.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
